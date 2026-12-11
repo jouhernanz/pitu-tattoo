@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Pittu Tatto",
+  title: "Pitu Tatto",
   description: "estudio de tatuajes",
 };
 
