@@ -1,0 +1,35 @@
+# Supabase pausa los proyectos gratuitos que pasan 7 días con poca actividad.
+# Este robot hace unas pocas lecturas al día para que el nuestro siga despierto.
+name: Mantener Supabase activo
+
+on:
+  schedule:
+    # Formato: minuto hora día mes día-de-la-semana (en UTC).
+    # "17 */6 * * *" = cada 6 horas, en el minuto 17.
+    - cron: "17 */6 * * *"
+  # Añade el botón "Run workflow" en GitHub para lanzarlo a mano.
+  workflow_dispatch:
+
+# El robot no necesita ningún permiso sobre el repositorio.
+permissions: {}
+
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Llamar a la función ping de la base de datos
+        env:
+          SUPABASE_URL: https://fhlothyamkikvmbdovkg.supabase.co
+          # La clave se guarda en GitHub (Settings > Secrets), nunca en el código.
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Falta el secreto SUPABASE_PUBLISHABLE_KEY en GitHub"
+            exit 1
+          fi
+          # --fail hace que el robot falle (y GitHub avise) si Supabase responde con error.
+          # ping() está definida en supabase/ping.sql y solo devuelve la hora.
+          curl --fail-with-body --silent --show-error --retry 3 --max-time 30 \
+            --header "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/rpc/ping"
